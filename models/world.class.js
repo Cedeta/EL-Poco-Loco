@@ -218,7 +218,7 @@ class World {
   }
 
   /**
-   * Entfernt tote Hühner nach 500 ms und den Boss nach 1500 ms.
+   * Entfernt tote Hühner nach 500 ms und den Boss nach 2500 ms.
    */
   removeDeadEnemies() {
     this.level.enemies = this.level.enemies.filter((enemy) => {
@@ -232,7 +232,7 @@ class World {
   keepEnemy(enemy) {
     if (enemy instanceof Chicken && enemy.isDead) return this.diedWithin(enemy, 500);
     if (enemy instanceof SmallChicken && enemy.isDead) return this.diedWithin(enemy, 500);
-    if (enemy instanceof Endboss && enemy.dead) return this.diedWithin(enemy, 1500);
+    if (enemy instanceof Endboss && enemy.dead) return this.diedWithin(enemy, 2500);
     return true;
   }
 
@@ -475,14 +475,22 @@ class World {
   }
 
   /**
-   * Spielt den Sieg-Sound genau einmal, wenn der Boss tot ist.
+   * Plays the win once the boss death pose has been on screen.
    */
   playWinOnce(boss) {
-    if (!this.bossActivated || !boss || !boss.dead || this.winSoundPlayed) return;
+    if (!this.canAnnounceWin(boss)) return;
     this.winSoundPlayed = true;
     stopSound(this.bossMusic);
     playSound(this.winSound);
     if (typeof window.showWin === "function") window.showWin();
+  }
+
+  /**
+   * Waits until the boss is dead and the death frames have played.
+   */
+  canAnnounceWin(boss) {
+    if (!this.bossActivated || !boss || !boss.dead || this.winSoundPlayed) return false;
+    return boss.deathPoseFinished();
   }
 
   /**

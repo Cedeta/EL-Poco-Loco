@@ -13,6 +13,11 @@ class Endboss extends MovableObject {
   dashStartedAt = 0;
   dashFromX = 0;
   dashDirection = -1;
+  invulnerableUntil = 0;
+  revengeDash = false;
+  deadFrame = 0;
+  deadFrameShownAt = 0;
+  deadHoldStartedAt = 0;
 
   enter_sound = new Audio("./audio/boss-enter.flac");
   target = null;
@@ -70,17 +75,57 @@ class Endboss extends MovableObject {
   }
 
   /**
-   * Zieht dem Boss Leben ab und merkt sich den Todeszeitpunkt.
+   * Applies one bottle hit, then makes the boss charge for two invulnerable seconds.
    */
   hitByBottle() {
-    if (this.dead) return;
-
+    if (this.dead || this.isInvulnerable()) return;
     this.hit();
+    if (this.finishIfDead()) return;
+    this.beginHitReaction();
+  }
 
-    if (this.isDead()) {
-      this.dead = true;
-      this.deathTime = new Date().getTime();
-    }
+  /**
+   * Stops the fight when this hit was the last one.
+   */
+  finishIfDead() {
+    if (!this.isDead()) return false;
+    this.dead = true;
+    this.deathTime = Date.now();
+    this.dashMode = "walk";
+    this.revengeDash = false;
+    this.deadFrame = 0;
+    this.deadFrameShownAt = Date.now();
+    this.deadHoldStartedAt = 0;
+    this.showDeadFrame();
+    return true;
+  }
+
+  /**
+   * Starts the two-second window and the charge toward Pepe.
+   */
+  beginHitReaction() {
+    this.invulnerableUntil = Date.now() + 2000;
+    this.startRevengeDash();
+  }
+
+  /**
+   * Reports whether a new hit may still deal damage.
+   */
+  isInvulnerable() {
+    return Date.now() < this.invulnerableUntil;
+  }
+
+  /**
+   * Dashes straight toward the spot where Pepe stood when the hit landed.
+   */
+  startRevengeDash() {
+    if (!this.target) return;
+    this.revengeDash = true;
+    this.dashMode = "dash";
+    this.dashStartedAt = Date.now();
+    this.dashFromX = this.x;
+    this.dashDirection = this.target.x >= this.x ? 1 : -1;
+    this.otherDirection = this.dashDirection > 0;
   }
 
   /**
@@ -92,18 +137,24 @@ class Endboss extends MovableObject {
   }
 
   /**
-   * Bewegt den Boss. Ein Treffer bricht den Dash ab.
+   * Moves the boss. A revenge dash keeps going through the hurt pause.
    */
   moveBoss() {
     if (!this.canMove()) return;
-    if (this.isHurt() || this.dead) {
-      this.dashMode = "walk";
-      return;
-    }
+    if (this.dead) return this.stopDash();
+    if (this.isHurt() && !this.revengeDash) return this.stopDash();
     if (this.dashMode === "walk") this.walkOrStart();
     else if (this.dashMode === "windup") this.stepWindup();
     else if (this.dashMode === "dash") this.stepDash();
     else this.stepRecover();
+  }
+
+  /**
+   * Drops an active dash back to walking.
+   */
+  stopDash() {
+    this.dashMode = "walk";
+    this.revengeDash = false;
   }
 
   /**
@@ -122,10 +173,43 @@ class Endboss extends MovableObject {
     const world = this.target?.world;
     if (world?.paused) return;
     if (world?.gameOver) return stopSound(this.enter_sound);
-    if (this.dead) return this.playAnimation(this.IMAGES_DEAD);
-    if (this.isHurt()) return this.playAnimation(this.IMAGES_HURT);
+    if (this.dead) return this.playDeadPose();
+    if (this.isHurt() && !this.revengeDash) return this.playAnimation(this.IMAGES_HURT);
     if (this.dashMode === "walk") return this.playAnimation(this.IMAGES_WALKING);
     this.playAnimation(this.IMAGES_ATTACK);
+  }
+
+  /**
+   * Plays each death frame once, then holds the last one.
+   */
+  playDeadPose() {
+    const last = this.IMAGES_DEAD.length - 1;
+    const frameMs = 280;
+    if (!this.deadFrameShownAt) this.deadFrameShownAt = Date.now();
+    if (this.deadFrame < last && Date.now() - this.deadFrameShownAt >= frameMs) {
+      this.deadFrame++;
+      this.deadFrameShownAt = Date.now();
+      if (this.deadFrame === last) this.deadHoldStartedAt = this.deadFrameShownAt;
+    }
+    this.showDeadFrame();
+  }
+
+  /**
+   * Shows the current death frame without using the walk index.
+   */
+  showDeadFrame() {
+    const last = this.IMAGES_DEAD.length - 1;
+    const frame = Math.min(this.deadFrame, last);
+    const path = this.IMAGES_DEAD[frame];
+    this.img = this.imageCache[path];
+  }
+
+  /**
+   * Reports when every death frame has been shown and the last one has settled.
+   */
+  deathPoseFinished() {
+    if (!this.deadHoldStartedAt) return false;
+    return Date.now() - this.deadHoldStartedAt >= 700;
   }
 
   /**
@@ -185,6 +269,7 @@ class Endboss extends MovableObject {
   stepRecover() {
     if (Date.now() - this.dashStartedAt < 500) return;
     this.dashMode = "walk";
+    this.revengeDash = false;
   }
 
   /**
