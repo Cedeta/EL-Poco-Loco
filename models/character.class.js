@@ -14,6 +14,9 @@ class Character extends MovableObject {
   deadAnimationFinished = false;
   isSnoring = false;
   die_sound_played = false;
+  jumpFrame = 0;
+  jumpStartedAt = 0;
+  jumpFallAt = 0;
 
   IMAGES_STANDING = [
     "./assets/img/2_character_pepe/1_idle/idle/I-2.png",
@@ -130,18 +133,67 @@ class Character extends MovableObject {
     if (this.world && this.world.paused) return this.stopSounds();
     if (this.world && this.world.gameOver) return this.stopSounds();
     if (!this.isDead()) this.handleMovement();
+    this.syncJumpPose();
     this.world.camera_x = -this.x + 60;
   }
 
   /**
-   * Wählt Tod, Treffer, Sprung oder Lauf. Die Sprungbilder bleiben unverändert.
+   * Chooses death, hurt, or walk. The jump pose is updated with the movement.
    */
   poseTick() {
     if (this.holdsPose()) return;
     if (this.isDead()) return this.playDeadPose();
     if (this.isHurt()) return this.playAnimation(this.IMAGES_HURT);
-    if (this.isAboveGround()) return this.playAnimation(this.IMAGES_JUMPING);
+    if (this.isAboveGround()) return;
     this.playWalkPose();
+  }
+
+  /**
+   * Keeps the jump image in step with the rise instead of the slow pose tick.
+   */
+  syncJumpPose() {
+    if (this.holdsPose() || this.isDead() || this.isHurt()) return;
+    if (!this.isAboveGround()) return;
+    this.playJumpPose();
+  }
+
+  /**
+   * Shows the current jump frame. Walking keeps its own image index.
+   */
+  playJumpPose() {
+    const frame = this.currentJumpFrame();
+    this.jumpFrame = frame;
+    const path = this.IMAGES_JUMPING[frame];
+    this.img = this.imageCache[path];
+  }
+
+  /**
+   * Uses the early frames while rising and the later frames while falling.
+   */
+  currentJumpFrame() {
+    if (this.speedY > 0) return this.risingJumpFrame();
+    return this.fallingJumpFrame();
+  }
+
+  /**
+   * Reaches the arms-up image while Pepe is still moving upward.
+   */
+  risingJumpFrame() {
+    const elapsed = Date.now() - this.jumpStartedAt;
+    if (elapsed < 40) return 0;
+    if (elapsed < 80) return 1;
+    if (elapsed < 120) return 2;
+    return 3;
+  }
+
+  /**
+   * Plays the remaining jump images once, then holds the last one.
+   */
+  fallingJumpFrame() {
+    if (!this.jumpFallAt) this.jumpFallAt = Date.now();
+    const elapsed = Date.now() - this.jumpFallAt;
+    const last = this.IMAGES_JUMPING.length - 1;
+    return Math.min(last, 4 + Math.floor(elapsed / 90));
   }
 
   /**
@@ -304,11 +356,15 @@ class Character extends MovableObject {
   }
 
   /**
-   * Startet einen Sprung nur vom Boden und ohne zweiten Sprungton.
+   * Starts one jump from the ground and rewinds the jump frames.
    */
   startJump() {
+    this.jumpFrame = 0;
+    this.jumpStartedAt = Date.now();
+    this.jumpFallAt = 0;
     this.jump();
     this.resetIdle();
+    this.playJumpPose();
   }
 
   /**

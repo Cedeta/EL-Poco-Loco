@@ -14,7 +14,7 @@ class World {
   collectedCoins = 0;
   collectedBottles = 0;
 
-  maxCoins = 15;
+  maxCoins = 5;
   maxBottles = 5;
 
   throwableObjects = [];
@@ -94,9 +94,33 @@ class World {
   }
 
   /**
-   * Nimmt Münzen auf, die Pepe berührt.
+   * Collects touched coins. At five coins the rest of the level is cleared.
    */
   collectCoins() {
+    if (this.coinBarFull()) return this.clearCoins();
+    this.takeTouchedCoins();
+    if (this.coinBarFull()) this.clearCoins();
+  }
+
+  /**
+   * Reports whether the five bar steps are already filled.
+   */
+  coinBarFull() {
+    return this.collectedCoins >= this.maxCoins;
+  }
+
+  /**
+   * Removes every remaining coin once the bar is full.
+   */
+  clearCoins() {
+    this.collectedCoins = this.maxCoins;
+    this.level.coins = [];
+  }
+
+  /**
+   * Removes coins Pepe is touching and counts them.
+   */
+  takeTouchedCoins() {
     const coinsBefore = this.level.coins.length;
     this.level.coins = this.level.coins.filter((coin) => {
       return !this.character.isColliding(coin);
@@ -316,10 +340,12 @@ class World {
   }
 
   /**
-   * Wirft eine Flasche, solange welche gesammelt sind.
+   * Throws one bottle for a new press, then clears that press.
    */
   throwBottle() {
-    if (!this.keyboard.SPACE || this.collectedBottles <= 0) return;
+    if (!this.keyboard.SPACE) return;
+    this.keyboard.SPACE = false;
+    if (this.collectedBottles <= 0) return;
     const bottle = new ThrowableObject(
       this.character.x + 50,
       this.character.y + 100,
@@ -327,7 +353,6 @@ class World {
     );
     this.throwableObjects.push(bottle);
     this.collectedBottles--;
-    this.keyboard.SPACE = false;
   }
 
   /**
@@ -398,9 +423,10 @@ class World {
   }
 
   /**
-   * Liefert den Füllstand der Münzleiste.
+   * Returns the coin-bar fill from the coins present at level start.
    */
   coinPercent() {
+    if (this.maxCoins <= 0) return 0;
     return (this.collectedCoins / this.maxCoins) * 100;
   }
 

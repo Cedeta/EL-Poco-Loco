@@ -399,6 +399,25 @@ function closeHowto() {
 window.openHowto = openHowto;
 window.closeHowto = closeHowto;
 
+/**
+ * Öffnet das Impressum mit der Angabe zur Hintergrundmusik.
+ */
+function openImpressum() {
+  const overlay = document.getElementById("impressum-overlay");
+  if (overlay) overlay.style.display = "flex";
+}
+
+/**
+ * Schließt das Impressum.
+ */
+function closeImpressum() {
+  const overlay = document.getElementById("impressum-overlay");
+  if (overlay) overlay.style.display = "none";
+}
+
+window.openImpressum = openImpressum;
+window.closeImpressum = closeImpressum;
+
 window.toggleSound = toggleSound;
 
 window.startGame = startGame;
@@ -487,8 +506,8 @@ window.addEventListener("keydown", (event) => {
     keyboard.UP = true;
   }
 
-  //  Bottle werfen
-  if (event.code === "Space") {
+  // One throw per new press. Key repeat must not arm another throw.
+  if (event.code === "Space" && !event.repeat) {
     keyboard.SPACE = true;
   }
 

@@ -170,6 +170,55 @@ canvas {
   }
 
 /* Howto Overlay */
+  #impressum-link {
+    display: inline-block;
+    margin-top: 14px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: underline;
+    background: rgba(0, 0, 0, 0.62);
+    padding: 8px 14px;
+    border-radius: 12px;
+  }
+
+  #impressum-link:hover {
+    background: rgba(0, 0, 0, 0.8);
+  }
+
+  #impressum-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.78);
+  }
+
+  #impressum-modal {
+    width: min(560px, 92%);
+    max-height: 86%;
+    overflow: auto;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  }
+
+  #impressum-back {
+    position: sticky;
+    top: 0;
+    margin-bottom: 12px;
+  }
+
+  .impressum-text {
+    margin: 0 0 10px 0;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
   #howto-button {
     position: absolute;
     left: 16px;
@@ -425,15 +474,26 @@ canvas {
     z-index: 60;
   }
 
-  #howto-overlay {
+  #howto-overlay,
+  #impressum-overlay {
     position: fixed;
     inset: 0;
     z-index: 20000;
   }
 
-  #howto-modal {
+  #howto-modal,
+  #impressum-modal {
     width: min(560px, 94vw);
     max-height: 90svh;
+  }
+
+  #howto-button {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+
+  #impressum-link {
+    font-size: 15px;
   }
 }
 

@@ -23,15 +23,13 @@ class StatusBarCoin extends DrawableObject {
     }
   
     /**
-     * Wählt das Bild passend zu den gesammelten Münzen.
+     * Moves the coin bar one step per collected coin. Five coins fill it.
      */
     resolveImageIndex() {
-        if (this.percentage > 0 && this.percentage < 20) return 1;
-        if (this.percentage >= 20 && this.percentage < 40) return 2;
-        if (this.percentage >= 40 && this.percentage < 60) return 3;
-        if (this.percentage >= 60 && this.percentage < 80) return 4;
-        if (this.percentage >= 80) return 5;
-        return 0;
+        const step = Math.round(this.percentage / 20);
+        if (step <= 0) return 0;
+        if (step >= 5) return 5;
+        return step;
       }
   
     /**
