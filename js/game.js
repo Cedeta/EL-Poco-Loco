@@ -118,6 +118,8 @@ function stopActiveSounds() {
   stopSound(world.winSound);
   stopSound(world.loseSound);
   stopSound(world.breakSound);
+  stopSound(world.coinSound);
+  stopSound(world.bottlePickupSound);
 }
 
 /**

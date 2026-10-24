@@ -30,6 +30,8 @@ class World {
   loseSoundPlayed = false;
   loseSound = new Audio("./audio/lose.wav");
   breakSound = new Audio("./audio/broken-glass.wav");
+  coinSound = new Audio("./audio/coin-pickup.mp3");
+  bottlePickupSound = new Audio("./audio/bottle-pickup.mp3");
 
   constructor(canvas, keyboard) {
     this.ctx = canvas.getContext("2d");
@@ -38,6 +40,8 @@ class World {
     this.level = window.createLevel1();
     this.bossMusic.volume = 0.18;
     this.breakSound.volume = 0.3;
+    this.coinSound.volume = 0.5;
+    this.bottlePickupSound.volume = 0.5;
     this.loseSound.volume = 0.4;
     this.setWorld();
     this.draw();
@@ -118,14 +122,28 @@ class World {
   }
 
   /**
-   * Removes coins Pepe is touching and counts them.
+   * Removes coins Pepe is touching, counts them, and plays one sound each.
    */
   takeTouchedCoins() {
-    const coinsBefore = this.level.coins.length;
+    let picked = 0;
     this.level.coins = this.level.coins.filter((coin) => {
-      return !this.character.isColliding(coin);
+      if (!this.character.isColliding(coin)) return true;
+      picked++;
+      return false;
     });
-    this.collectedCoins += coinsBefore - this.level.coins.length;
+    this.collectedCoins += picked;
+    this.playPickup(this.coinSound, picked);
+  }
+
+  /**
+   * Plays one short pickup clip per collected object without cutting the last one.
+   */
+  playPickup(audio, times) {
+    for (let i = 0; i < times; i++) {
+      const clip = audio.cloneNode();
+      clip.volume = audio.volume;
+      playSound(clip);
+    }
   }
 
   /**
@@ -144,6 +162,7 @@ class World {
     if (!this.character.isColliding(bottle)) return true;
     if (this.collectedBottles >= this.maxBottles) return true;
     this.collectedBottles++;
+    this.playPickup(this.bottlePickupSound, 1);
     return false;
   }
 

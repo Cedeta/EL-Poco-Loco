@@ -86,7 +86,7 @@ class Character extends MovableObject {
   jump_sound = new Audio("./audio/jump.wav");
   idle_sound = new Audio("./audio/snoring.wav"); 
   hit_sound = new Audio("./audio/hit.wav");
-  die_sound = new Audio("./audio/die.mp3");
+  die_sound = new Audio("./audio/player-death.wav");
 
   constructor() {
     super().loadImage("./assets/img/2_character_pepe/2_walk/W-21.png");
