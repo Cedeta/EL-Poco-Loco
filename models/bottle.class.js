@@ -13,6 +13,10 @@ class Bottle extends DrawableObject {
       "./assets/img/6_salsa_bottle/2_salsa_bottle_on_ground.png",
     ];
   
+    /**
+     * Places the ground bottle and starts its image change.
+     * @param {number} x - Horizontal position.
+     */
     constructor(x) {
       super();
       this.loadImages(this.IMAGES);
@@ -25,7 +29,7 @@ class Bottle extends DrawableObject {
     }
   
     /**
-     * Wechselt das Flaschenbild einmal pro Sekunde.
+     * Swaps the bottle image once per second.
      */
     animate() {
       trackInterval(() => {

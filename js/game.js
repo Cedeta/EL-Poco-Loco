@@ -8,7 +8,10 @@ const SOUND_STORAGE_KEY = "soundEnabled";
 window.soundEnabled = true;
 
 /**
- * Merkt sich ein Intervall, damit es beim Spielende gestoppt werden kann.
+ * Remembers an interval so it can be stopped when the game ends.
+ * @param {Function} callback - Function called on each tick.
+ * @param {number} delay - Delay between ticks, in milliseconds.
+ * @returns {number} Interval id stored for later cleanup.
  */
 function trackInterval(callback, delay) {
   const id = setInterval(callback, delay);
@@ -17,14 +20,15 @@ function trackInterval(callback, delay) {
 }
 
 /**
- * Merkt sich den nächsten Zeichen-Frame.
+ * Remembers the next draw frame.
+ * @param {number} id - Animation-frame id from requestAnimationFrame.
  */
 function rememberFrame(id) {
   animationFrameId = id;
 }
 
 /**
- * Stoppt Bewegungsintervalle und den Zeichen-Loop nach Win oder Lose.
+ * Stops movement intervals and the draw loop after a win or a loss.
  */
 function stopAllLoops() {
   activeIntervals.forEach((id) => clearInterval(id));
@@ -34,7 +38,7 @@ function stopAllLoops() {
 }
 
 /**
- * Beendet die Welt: keine Bewegung, keine Kollision, keine Gameplay-Sounds.
+ * Ends the world: no movement, no collision, and no gameplay sounds.
  */
 function endWorld() {
   if (!world) return;
@@ -46,7 +50,7 @@ function endWorld() {
 }
 
 /**
- * Lädt Canvas und den zuletzt gespeicherten Sound-Status.
+ * Loads the canvas and the last saved sound setting.
  */
 function init() {
   canvas = document.getElementById("canvas");
@@ -55,7 +59,7 @@ function init() {
 }
 
 /**
- * Stellt den Mute-Status aus localStorage wieder her.
+ * Restores the mute setting from localStorage.
  */
 function loadSoundSetting() {
   const stored = localStorage.getItem(SOUND_STORAGE_KEY);
@@ -65,14 +69,14 @@ function loadSoundSetting() {
 }
 
 /**
- * Merkt sich den Mute-Status für den nächsten Seitenaufruf.
+ * Stores the mute setting for the next page load.
  */
 function saveSoundSetting() {
   localStorage.setItem(SOUND_STORAGE_KEY, String(window.soundEnabled));
 }
 
 /**
- * Zeigt am vorhandenen Button, ob der Sound an oder aus ist.
+ * Shows on the existing button whether sound is on or off.
  */
 function applySoundIcon() {
   const icon = document.getElementById("sound-toggle");
@@ -81,7 +85,8 @@ function applySoundIcon() {
 }
 
 /**
- * Liefert das Icon passend zum aktuellen Sound-Status.
+ * Returns the icon that matches the current sound setting.
+ * @returns {string} Path of the volume or mute icon.
  */
 function soundIconPath() {
   if (window.soundEnabled) return "./assets/img/icons/volume.png";
@@ -89,7 +94,9 @@ function soundIconPath() {
 }
 
 /**
- * Startet einen Clip nur, solange der Sound nicht stumm ist.
+ * Starts a clip only while sound is not muted.
+ * @param {HTMLAudioElement} audio - Clip to play.
+ * @param {boolean} [rewind=true] - True restarts the clip from the beginning.
  */
 function playSound(audio, rewind = true) {
   if (!audio || window.soundEnabled === false) return;
@@ -98,7 +105,8 @@ function playSound(audio, rewind = true) {
 }
 
 /**
- * Stoppt einen Clip und setzt ihn zurück, damit er nicht weiterläuft.
+ * Stops a clip and resets it so it does not keep playing.
+ * @param {HTMLAudioElement} audio - Clip to stop.
  */
 function stopSound(audio) {
   if (!audio) return;
@@ -107,7 +115,7 @@ function stopSound(audio) {
 }
 
 /**
- * Stoppt laufende Spielsounds, damit Mute sofort wirkt.
+ * Stops running game sounds so mute takes effect immediately.
  */
 function stopActiveSounds() {
   if (!world) return;
@@ -123,7 +131,7 @@ function stopActiveSounds() {
 }
 
 /**
- * Stoppt laufende Gegner-Clips, damit Mute sofort wirkt.
+ * Stops running enemy clips so mute takes effect immediately.
  */
 function stopEnemyEnterSounds() {
   const enemies = world?.level?.enemies || [];
@@ -131,7 +139,8 @@ function stopEnemyEnterSounds() {
 }
 
 /**
- * Stoppt Boss-Eintritt sowie Hühner-Schritte und Todes-Sound.
+ * Stops the boss entrance, chicken steps, and death sound.
+ * @param {MovableObject} enemy - Enemy whose clips are stopped.
  */
 function stopEnemyClips(enemy) {
   stopSound(enemy.enter_sound);
@@ -140,7 +149,7 @@ function stopEnemyClips(enemy) {
 }
 
 /**
- * Entsperrt die Audio-Ausgabe ohne hörbaren Schnarchton.
+ * Unlocks audio output without an audible snore.
  */
 function unlockAudioOutput() {
   const audio = world?.character?.idle_sound;
@@ -153,7 +162,9 @@ function unlockAudioOutput() {
 }
 
 /**
- * Setzt den entsperrten Clip zurück und stellt die Lautstärke her.
+ * Resets the unlocked clip and restores its volume.
+ * @param {HTMLAudioElement} audio - Clip that was played silently.
+ * @param {number} previousVolume - Volume before the silent unlock.
  */
 function releaseUnlock(audio, previousVolume) {
   stopSound(audio);
@@ -161,7 +172,7 @@ function releaseUnlock(audio, previousVolume) {
 }
 
 /**
- * Startet eine neue Welt und blendet den Startbildschirm aus.
+ * Starts a new world and hides the start screen.
  */
 function startGame() {
   const overlay = document.getElementById("start-overlay");
@@ -174,7 +185,7 @@ function startGame() {
 }
 
 /**
- * Öffnet auf Touch-Geräten den Vollbildmodus des Spielfelds.
+ * Opens fullscreen for the playfield on touch devices.
  */
 function requestTouchFullscreen() {
   const container = document.getElementById("game-container");
@@ -185,7 +196,8 @@ function requestTouchFullscreen() {
 }
 
 /**
- * Blendet den Startbildschirm kurz nach dem Start aus.
+ * Hides the start screen shortly after the game starts.
+ * @param {HTMLElement|null} overlay - Start-screen element.
  */
 function hideStartOverlay(overlay) {
   setTimeout(() => {
@@ -194,7 +206,7 @@ function hideStartOverlay(overlay) {
 }
 
 /**
- * Stoppt die Musik der laufenden Welt, bevor sie ersetzt oder verlassen wird.
+ * Stops the music of the running world before it is replaced or left.
  */
 function stopWorldAudio() {
   if (!world) return;
@@ -203,7 +215,7 @@ function stopWorldAudio() {
 }
 
 /**
- * Zeigt Game Over und spielt den Niederlagen-Sound einmal.
+ * Shows the game-over screen and plays the lose sound once.
  */
 function showGameOver() {
   const overlay = document.getElementById("gameover-overlay");
@@ -213,7 +225,7 @@ function showGameOver() {
 }
 
 /**
- * Spielt den Niederlagen-Sound einmal. Der Welt-Stopp schneidet ihn nicht ab.
+ * Plays the lose sound once. Stopping the world does not cut it off.
  */
 function playLoseOnce() {
   if (!world || world.loseSoundPlayed) return;
@@ -222,7 +234,7 @@ function playLoseOnce() {
 }
 
 /**
- * Kehrt vom Game Over zum Startbildschirm zurück und stoppt die Welt.
+ * Returns from game over to the start screen and stops the world.
  */
 function backToMenu() {
   const gameover = document.getElementById("gameover-overlay");
@@ -239,7 +251,7 @@ function backToMenu() {
 }
 
 /**
- * Startet nach einer Niederlage eine neue Welt.
+ * Starts a new world after a loss.
  */
 function restartGame() {
   const gameover = document.getElementById("gameover-overlay");
@@ -254,7 +266,7 @@ function restartGame() {
 }
 
 /**
- * Zeigt den Sieg-Bildschirm und stoppt die Welt.
+ * Shows the win screen and stops the world.
  */
 function showWin() {
   const win = document.getElementById("win-overlay");
@@ -265,7 +277,7 @@ function showWin() {
 }
 
 /**
- * Kehrt vom Sieg zum Startbildschirm zurück.
+ * Returns from a win to the start screen.
  */
 function backToMenuFromWin() {
   const win = document.getElementById("win-overlay");
@@ -279,7 +291,7 @@ function backToMenuFromWin() {
 }
 
 /**
- * Startet nach einem Sieg eine neue Welt.
+ * Starts a new world after a win.
  */
 function restartGameFromWin() {
   const win = document.getElementById("win-overlay");
@@ -292,8 +304,8 @@ function restartGameFromWin() {
 }
 
 /**
- * Schaltet den bestehenden Sound-Status um und speichert ihn.
- * Beim Stummschalten werden laufende Clips sofort gestoppt.
+ * Toggles the existing sound setting and saves it.
+ * Muting stops running clips immediately.
  */
 function toggleSound() {
   window.soundEnabled = !window.soundEnabled;
@@ -304,7 +316,7 @@ function toggleSound() {
 }
 
 /**
- * Setzt Hintergrund- und Boss-Musik nach dem Einschalten fort.
+ * Resumes the background and boss music after sound is turned on.
  */
 function resumeGameMusic() {
   world?.resumeBackgroundMusic();
@@ -312,7 +324,7 @@ function resumeGameMusic() {
 }
 
 /**
- * Schaltet den Vollbildmodus des Spielfelds um.
+ * Toggles fullscreen for the playfield.
  */
 function toggleFullscreen() {
   const container = document.getElementById("game-container");
@@ -327,7 +339,7 @@ function toggleFullscreen() {
 window.toggleFullscreen = toggleFullscreen;
 
 /**
- * Verlässt den Vollbildmodus, wenn ein Touch-Gerät hochkant steht.
+ * Leaves fullscreen when a touch device is held upright.
  */
 function exitFullscreenOnPortrait() {
   const isTouch = window.matchMedia?.("(pointer: coarse)")?.matches;
@@ -342,7 +354,7 @@ window.addEventListener("resize", exitFullscreenOnPortrait);
 
 
 /**
- * Zeigt das Pause-Fenster.
+ * Shows the pause window.
  */
 function showPauseOverlay() {
   const o = document.getElementById("pause-overlay");
@@ -350,7 +362,7 @@ function showPauseOverlay() {
 }
 
 /**
- * Blendet das Pause-Fenster aus.
+ * Hides the pause window.
  */
 function hidePauseOverlay() {
   const o = document.getElementById("pause-overlay");
@@ -358,7 +370,7 @@ function hidePauseOverlay() {
 }
 
 /**
- * Pausiert oder setzt das Spiel fort und zeigt das passende Fenster.
+ * Pauses or resumes the game and shows the matching window.
  */
 function togglePauseUI() {
   if (!world) return;
@@ -375,7 +387,7 @@ function togglePauseUI() {
 window.togglePauseUI = togglePauseUI;
 
 /**
- * Setzt das Spiel fort, wenn es pausiert ist.
+ * Resumes the game when it is paused.
  */
 function resumeGame() {
   if (pausedUI) togglePauseUI();
@@ -383,7 +395,7 @@ function resumeGame() {
 window.resumeGame = resumeGame;
 
 /**
- * Öffnet die Steuerungshilfe.
+ * Opens the control help.
  */
 function openHowto() {
   const o = document.getElementById("howto-overlay");
@@ -391,7 +403,7 @@ function openHowto() {
 }
 
 /**
- * Schließt die Steuerungshilfe.
+ * Closes the control help.
  */
 function closeHowto() {
   const o = document.getElementById("howto-overlay");
@@ -402,7 +414,7 @@ window.openHowto = openHowto;
 window.closeHowto = closeHowto;
 
 /**
- * Öffnet das Impressum mit der Angabe zur Hintergrundmusik.
+ * Opens the legal notice, including the background-music credit.
  */
 function openImpressum() {
   const overlay = document.getElementById("impressum-overlay");
@@ -410,7 +422,7 @@ function openImpressum() {
 }
 
 /**
- * Schließt das Impressum.
+ * Closes the legal notice.
  */
 function closeImpressum() {
   const overlay = document.getElementById("impressum-overlay");
@@ -432,7 +444,7 @@ window.backToMenuFromWin = backToMenuFromWin;
 window.restartGameFromWin = restartGameFromWin;
 
 /**
- * Bindet die mobilen Tasten an die vorhandene Tastatur.
+ * Binds the mobile buttons to the existing keyboard state.
  */
 function initTouchControls() {
   bindHold("dpad-left", "LEFT");
@@ -442,7 +454,9 @@ function initTouchControls() {
 }
 
 /**
- * Hält eine Taste, solange der Finger auf dem Button liegt.
+ * Holds a key while the finger stays on the button.
+ * @param {string} id - Id of the on-screen button.
+ * @param {string} key - Keyboard flag to set, such as "LEFT".
  */
 function bindHold(id, key) {
   const button = document.getElementById(id);
@@ -454,7 +468,10 @@ function bindHold(id, key) {
 }
 
 /**
- * Setzt die Taste und hält den Finger auf dem Button fest.
+ * Sets the key and keeps the finger captured on the button.
+ * @param {HTMLElement} button - Button that received the pointer.
+ * @param {PointerEvent} event - Pointer event to capture.
+ * @param {string} key - Keyboard flag to set.
  */
 function pressHold(button, event, key) {
   event.preventDefault();
@@ -463,7 +480,9 @@ function pressHold(button, event, key) {
 }
 
 /**
- * Lässt die gehaltene Taste wieder los.
+ * Releases the held key.
+ * @param {PointerEvent} event - Pointer event that ended the hold.
+ * @param {string} key - Keyboard flag to clear.
  */
 function releaseHold(event, key) {
   event.preventDefault();
@@ -471,7 +490,10 @@ function releaseHold(event, key) {
 }
 
 /**
- * Tippt eine Taste für eine kurze, feste Zeit.
+ * Taps a key for a short, fixed time.
+ * @param {string} id - Id of the on-screen button.
+ * @param {string} key - Keyboard flag to pulse.
+ * @param {number} duration - How long the key stays down, in milliseconds.
  */
 function bindTap(id, key, duration) {
   const button = document.getElementById(id);
@@ -480,7 +502,10 @@ function bindTap(id, key, duration) {
 }
 
 /**
- * Setzt die Taste kurz und lässt sie danach wieder los.
+ * Sets the key briefly and releases it afterwards.
+ * @param {PointerEvent} event - Pointer event that started the tap.
+ * @param {string} key - Keyboard flag to pulse.
+ * @param {number} duration - How long the key stays down, in milliseconds.
  */
 function tapKey(event, key, duration) {
   event.preventDefault();
@@ -491,19 +516,19 @@ function tapKey(event, key, duration) {
 }
 window.addEventListener("load", initTouchControls);
 
-// Welche Taste wurde gedrückt
+// Which key was pressed
 window.addEventListener("keydown", (event) => {
-  // nach Rechts gehen
+  // Move right
   if (event.key === "ArrowRight") {
     keyboard.RIGHT = true;
   }
 
-  // nach links gehen
+  // Move left
   if (event.key === "ArrowLeft") {
     keyboard.LEFT = true;
   }
 
-  // nach oben (springen)
+  // Jump
   if (event.key === "ArrowUp") {
     keyboard.UP = true;
   }
@@ -521,19 +546,19 @@ window.addEventListener("keydown", (event) => {
 
 
 
-// sobald die Taste wieder losgelassen wird
+// When the key is released
 window.addEventListener("keyup", (event) => {
-  // nach Rechts gehen
+  // Move right
   if (event.key === "ArrowRight") {
     keyboard.RIGHT = false;
   }
 
-  // nach links gehen
+  // Move left
   if (event.key === "ArrowLeft") {
     keyboard.LEFT = false;
   }
 
-  // nach oben springen
+  // Jump
   if (event.key === "ArrowUp") {
     keyboard.UP = false;
   }

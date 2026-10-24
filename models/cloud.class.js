@@ -6,12 +6,12 @@ class Cloud extends MovableObject {
   constructor() {
     super().loadImage("./assets/img/5_background/layers/4_clouds/1.png");
 
-    this.x = Math.random() * 500; // Zahl zwischen 200 und 700
+    this.x = Math.random() * 500; // Random start from 0 up to 500.
     this.animate();
   }
 
   /**
-   * Lässt die Wolke langsam nach links ziehen.
+   * Lets the cloud drift slowly to the left.
    */
   animate() {
     trackInterval(() => {

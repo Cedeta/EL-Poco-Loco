@@ -10,6 +10,11 @@ class StatusBarCoin extends DrawableObject {
       "./assets/img/7_statusbars/1_statusbar/1_statusbar_coin/green/100.png",
     ];
   
+    /**
+     * Places the coin bar and loads its images.
+     * @param {number} [x=20] - Horizontal position.
+     * @param {number} [y=45] - Vertical position.
+     */
     constructor(x = 20, y = 45) {
       super();
       this.x = x;
@@ -24,6 +29,7 @@ class StatusBarCoin extends DrawableObject {
   
     /**
      * Moves the coin bar one step per collected coin. Five coins fill it.
+     * @returns {number} Index of the coin-bar image.
      */
     resolveImageIndex() {
         const step = Math.round(this.percentage / 20);
@@ -33,7 +39,8 @@ class StatusBarCoin extends DrawableObject {
       }
   
     /**
-     * Setzt den Prozentwert und tauscht das Bild.
+     * Sets the percentage and swaps the image.
+     * @param {number} percentage - Fill from 0 to 100.
      */
     setPercentage(percentage) {
       this.percentage = percentage;

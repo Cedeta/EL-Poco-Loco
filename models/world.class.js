@@ -33,6 +33,11 @@ class World {
   coinSound = new Audio("./audio/coin-pickup.mp3");
   bottlePickupSound = new Audio("./audio/bottle-pickup.mp3");
 
+  /**
+   * Builds the level, starts drawing, and starts the collision loop.
+   * @param {HTMLCanvasElement} canvas - Game canvas.
+   * @param {Keyboard} keyboard - Shared key state.
+   */
   constructor(canvas, keyboard) {
     this.ctx = canvas.getContext("2d");
     this.canvas = canvas;
@@ -51,7 +56,7 @@ class World {
   }
 
   /**
-   * Startet die Hintergrundmusik als Schleife unter den Spielsounds.
+   * Starts the background music as a loop under the game sounds.
    */
   prepareBackgroundMusic() {
     this.backgroundMusic.loop = true;
@@ -60,7 +65,7 @@ class World {
   }
 
   /**
-   * Setzt die Hintergrundmusik fort, außer im Boss, in Pause oder nach Spielende.
+   * Resumes the background music, except during the boss, a pause, or after the game ends.
    */
   resumeBackgroundMusic() {
     if (this.paused || this.gameOver || this.bossActivated) return;
@@ -68,7 +73,7 @@ class World {
   }
 
   /**
-   * Verbindet Pepe und die Gegner mit dieser Welt.
+   * Connects Pepe and the enemies to this world.
    */
   setWorld() {
     this.character.world = this;
@@ -78,14 +83,14 @@ class World {
   }
 
   /**
-   * Prüft Treffer, Einsammeln und Aufräumen in einem festen Takt.
+   * Checks hits, collecting, and cleanup on a fixed tick.
    */
   checkCollisions() {
     trackInterval(() => this.runCollisions(), 1000 / 60);
   }
 
   /**
-   * Zuerst der Stomp, danach Münzen, Flaschen und tote Gegner.
+   * Resolves the stomp first, then coins, bottles, and dead enemies.
    */
   runCollisions() {
     if (this.gameOver || this.paused) return;
@@ -108,6 +113,7 @@ class World {
 
   /**
    * Reports whether the five bar steps are already filled.
+   * @returns {boolean} True when five coins have been collected.
    */
   coinBarFull() {
     return this.collectedCoins >= this.maxCoins;
@@ -137,6 +143,8 @@ class World {
 
   /**
    * Plays one short pickup clip per collected object without cutting the last one.
+   * @param {HTMLAudioElement} audio - Pickup sound used as the template.
+   * @param {number} times - How many clips to play.
    */
   playPickup(audio, times) {
     for (let i = 0; i < times; i++) {
@@ -147,7 +155,7 @@ class World {
   }
 
   /**
-   * Sammelt Bodenflaschen, solange die Leiste nicht voll ist.
+   * Collects ground bottles while the bottle bar is not full.
    */
   collectBottles() {
     this.level.bottles = this.level.bottles.filter((bottle) => {
@@ -156,7 +164,9 @@ class World {
   }
 
   /**
-   * Lässt eine Bodenflasche liegen, wenn Pepe sie nicht nimmt.
+   * Leaves a ground bottle in place when Pepe does not take it.
+   * @param {Bottle} bottle - Bottle lying in the level.
+   * @returns {boolean} True when the bottle stays on the ground.
    */
   keepGroundBottle(bottle) {
     if (!this.character.isColliding(bottle)) return true;
@@ -167,7 +177,7 @@ class World {
   }
 
   /**
-   * Trifft geworfene Flaschen und entfernt sie danach.
+   * Hits enemies with thrown bottles and removes those bottles afterwards.
    */
   resolveThrownBottles() {
     const bottlesToRemove = new Set();
@@ -178,7 +188,10 @@ class World {
   }
 
   /**
-   * Prüft eine Flasche gegen alle Gegner. Gegner bleiben im Level.
+   * Checks one bottle against every enemy. Enemies stay in the level.
+   * @param {ThrowableObject} bottle - Bottle in flight.
+   * @param {number} bottleIndex - Index in the thrown-bottle list.
+   * @param {Set<number>} bottlesToRemove - Indexes removed after this tick.
    */
   hitEnemiesWithBottle(bottle, bottleIndex, bottlesToRemove) {
     this.level.enemies = this.level.enemies.filter((enemy) => {
@@ -187,7 +200,12 @@ class World {
   }
 
   /**
-   * Zerbricht die Flasche einmal und wendet den Treffer an.
+   * Shatters the bottle once and applies the hit.
+   * @param {ThrowableObject} bottle - Bottle in flight.
+   * @param {MovableObject} enemy - Enemy the bottle may hit.
+   * @param {number} bottleIndex - Index in the thrown-bottle list.
+   * @param {Set<number>} bottlesToRemove - Indexes removed after this tick.
+   * @returns {boolean} Always true, so the enemy stays in the level.
    */
   bottleHitsEnemy(bottle, enemy, bottleIndex, bottlesToRemove) {
     if (!bottle.isColliding(enemy)) return true;
@@ -198,7 +216,8 @@ class World {
   }
 
   /**
-   * Tötet Hühner oder trifft den Boss, je nach Gegnertyp.
+   * Kills a chicken or hits the boss, depending on the enemy.
+   * @param {Chicken|SmallChicken|Endboss} enemy - Enemy touched by the bottle.
    */
   applyBottleHit(enemy) {
     const chicken = enemy instanceof Chicken || enemy instanceof SmallChicken;
@@ -209,7 +228,8 @@ class World {
   }
 
   /**
-   * Entfernt Flaschen, die in diesem Takt getroffen haben.
+   * Removes bottles that hit something on this tick.
+   * @param {Set<number>} bottlesToRemove - Indexes removed after this tick.
    */
   dropHitBottles(bottlesToRemove) {
     this.throwableObjects = this.throwableObjects.filter((_, index) => {
@@ -218,7 +238,7 @@ class World {
   }
 
   /**
-   * Entfernt tote Hühner nach 500 ms und den Boss nach 2500 ms.
+   * Removes dead chickens after 500 ms and the boss after 2500 ms.
    */
   removeDeadEnemies() {
     this.level.enemies = this.level.enemies.filter((enemy) => {
@@ -227,7 +247,9 @@ class World {
   }
 
   /**
-   * Behält lebende Gegner und tote nur für die kurze Liegezeit.
+   * Keeps living enemies, and dead ones only for the short lie time.
+   * @param {Chicken|SmallChicken|Endboss} enemy - Enemy in the level.
+   * @returns {boolean} True when the enemy should stay in the level.
    */
   keepEnemy(enemy) {
     if (enemy instanceof Chicken && enemy.isDead) return this.diedWithin(enemy, 500);
@@ -237,7 +259,10 @@ class World {
   }
 
   /**
-   * Prüft, ob der Tod noch innerhalb der Liegezeit liegt.
+   * Reports whether the death is still inside the lie time.
+   * @param {Chicken|SmallChicken|Endboss} enemy - Dead enemy.
+   * @param {number} limit - How long the corpse stays, in milliseconds.
+   * @returns {boolean} True while the corpse is still inside that time.
    */
   diedWithin(enemy, limit) {
     const aliveTime = new Date().getTime() - (enemy.deathTime || 0);
@@ -245,7 +270,7 @@ class World {
   }
 
   /**
-   * Trifft der Boss Pepe, bekommt Pepe Schaden.
+   * Damages Pepe when the boss touches him.
    */
   resolveBossHit() {
     const boss = this.level.enemies.find((enemy) => enemy instanceof Endboss);
@@ -254,7 +279,7 @@ class World {
   }
 
   /**
-   * Tötet beim Draufspringen alle betroffenen Hühner, sonst normaler Schaden.
+   * Kills every affected chicken on a stomp, otherwise deals normal damage.
    */
   resolveChickenHits() {
     const colliding = this.livingChickens().filter((enemy) => {
@@ -266,21 +291,25 @@ class World {
   }
 
   /**
-   * Prüft, ob Pepe von oben auf ein Huhn fällt.
+   * Reports whether Pepe is falling onto a chicken from above.
+   * @returns {boolean} True while Pepe is in the air and moving downward.
    */
   isStomping() {
     return this.character.speedY < 0 && this.character.isAboveGround();
   }
 
   /**
-   * Liefert lebende normale und kleine Hühner.
+   * Returns the living normal and small chickens.
+   * @returns {Array<Chicken|SmallChicken>} Chickens that are still alive.
    */
   livingChickens() {
     return this.level.enemies.filter((enemy) => this.isLivingChicken(enemy));
   }
 
   /**
-   * Prüft, ob ein Gegner ein lebendes Huhn ist.
+   * Reports whether an enemy is a living chicken.
+   * @param {MovableObject} enemy - Enemy in the level.
+   * @returns {boolean} True for a living chicken or chick.
    */
   isLivingChicken(enemy) {
     const chicken = enemy instanceof Chicken || enemy instanceof SmallChicken;
@@ -288,7 +317,8 @@ class World {
   }
 
   /**
-   * Tötet das getroffene Huhn und jedes direkt überlappende Nachbarhuhn.
+   * Kills the hit chicken and every directly overlapping neighbor.
+   * @param {Array<Chicken|SmallChicken>} colliding - Chickens Pepe is touching.
    */
   defeatStompGroup(colliding) {
     this.stompGroup(colliding).forEach((enemy) => enemy.die());
@@ -296,7 +326,9 @@ class World {
   }
 
   /**
-   * Erweitert die getroffenen Hühner um überlappende Nachbarn.
+   * Extends the hit chickens with overlapping neighbors.
+   * @param {Array<Chicken|SmallChicken>} colliding - Chickens Pepe is touching.
+   * @returns {Array<Chicken|SmallChicken>} The hit chickens plus their neighbors.
    */
   stompGroup(colliding) {
     const group = [...colliding];
@@ -305,7 +337,9 @@ class World {
   }
 
   /**
-   * Nimmt ein Huhn in die Gruppe auf, wenn es einen Treffer überlappt.
+   * Adds a chicken to the group when it overlaps a hit chicken.
+   * @param {Array<Chicken|SmallChicken>} group - Chickens already in the stomp.
+   * @param {Chicken|SmallChicken} enemy - Chicken that may join the group.
    */
   addOverlap(group, enemy) {
     if (group.includes(enemy)) return;
@@ -313,7 +347,10 @@ class World {
   }
 
   /**
-   * Prüft, ob zwei Hühner sich berühren oder dicht nebeneinander stehen.
+   * Reports whether two chickens touch or stand close beside each other.
+   * @param {Chicken|SmallChicken} first - First chicken.
+   * @param {Chicken|SmallChicken} second - Second chicken.
+   * @returns {boolean} True when the chickens count as one stomp group.
    */
   chickensOverlap(first, second) {
     const left = Math.max(first.x, second.x);
@@ -323,7 +360,8 @@ class World {
   }
 
   /**
-   * Spielt den Glas-Sound einmal, wenn die Flasche zerbricht.
+   * Plays the glass sound once when the bottle breaks.
+   * @param {ThrowableObject} bottle - Thrown bottle that breaks.
    */
   shatterBottle(bottle) {
     if (bottle.broken) return;
@@ -332,14 +370,14 @@ class World {
   }
 
   /**
-   * Prüft Landung und neuen Wurf im festen Takt.
+   * Checks landing and a new throw on a fixed tick.
    */
   checkThrowObjects() {
     trackInterval(() => this.runThrows(), 200);
   }
 
   /**
-   * Entfernt gelandete Flaschen und wirft bei Leertaste eine neue.
+   * Removes landed bottles and throws a new one on space.
    */
   runThrows() {
     if (this.gameOver || this.paused) return;
@@ -348,7 +386,7 @@ class World {
   }
 
   /**
-   * Zerbricht Flaschen, die den Boden berühren.
+   * Breaks bottles that touch the ground.
    */
   removeLandedBottles() {
     this.throwableObjects = this.throwableObjects.filter((bottle) => {
@@ -375,7 +413,7 @@ class World {
   }
 
   /**
-   * Aktiviert den Endboss und startet den vorhandenen Boss-Sound.
+   * Activates the end boss and starts the existing boss sound.
    */
   activateBoss() {
     this.level.enemies.forEach((enemy) => {
@@ -386,7 +424,7 @@ class World {
   }
 
   /**
-   * Pausiert die Welt und hält den Boss-Sound an, ohne ihn zurückzuspulen.
+   * Pauses the world and holds the boss sound without rewinding it.
    */
   togglePause() {
     this.paused = !this.paused;
@@ -402,7 +440,7 @@ class World {
   }
 
   /**
-   * Setzt den Boss-Sound fort, solange der Kampf läuft und Sound an ist.
+   * Resumes the boss sound while the fight is running and sound is on.
    */
   resumeBossMusic() {
     if (!this.bossActivated || this.paused || this.gameOver) return;
@@ -410,7 +448,7 @@ class World {
   }
 
   /**
-   * Zeichnet Hintergrund, Leisten und Figuren und plant den nächsten Frame.
+   * Draws the background, bars, and actors, then schedules the next frame.
    */
   draw() {
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -422,7 +460,7 @@ class World {
   }
 
   /**
-   * Zeichnet Hintergrund und Wolken mit der Kamera.
+   * Draws the background and clouds with the camera.
    */
   drawScenery() {
     this.ctx.translate(this.camera_x, 0);
@@ -432,7 +470,7 @@ class World {
   }
 
   /**
-   * Zeichnet die Leisten fest am Bildschirm, nicht mit der Kamera.
+   * Draws the bars fixed to the screen, not with the camera.
    */
   drawHud() {
     this.drawStatus(this.statusBar, this.character.energy);
@@ -442,7 +480,8 @@ class World {
   }
 
   /**
-   * Returns the coin-bar fill from the coins present at level start.
+   * Returns the coin-bar fill. Five collected coins fill it.
+   * @returns {number} Fill from 0 to 100.
    */
   coinPercent() {
     if (this.maxCoins <= 0) return 0;
@@ -450,14 +489,17 @@ class World {
   }
 
   /**
-   * Liefert den Füllstand der Flaschenleiste.
+   * Returns the bottle-bar fill.
+   * @returns {number} Fill from 0 to 100.
    */
   bottlePercent() {
     return (this.collectedBottles / this.maxBottles) * 100;
   }
 
   /**
-   * Setzt eine Leiste und zeichnet sie, wenn sie vorhanden ist.
+   * Sets a bar and draws it when it is present.
+   * @param {DrawableObject|undefined} bar - Status bar to draw.
+   * @param {number} percentage - Fill passed to the bar.
    */
   drawStatus(bar, percentage) {
     if (!bar) return;
@@ -466,7 +508,7 @@ class World {
   }
 
   /**
-   * Spielt den Sieg und zeichnet die Boss-Leiste.
+   * Plays the win and draws the boss bar.
    */
   drawBossHud() {
     const boss = this.level.enemies.find((enemy) => enemy instanceof Endboss);
@@ -476,6 +518,7 @@ class World {
 
   /**
    * Plays the win once the boss death pose has been on screen.
+   * @param {Endboss|undefined} boss - Boss found in the level.
    */
   playWinOnce(boss) {
     if (!this.canAnnounceWin(boss)) return;
@@ -487,6 +530,8 @@ class World {
 
   /**
    * Waits until the boss is dead and the death frames have played.
+   * @param {Endboss|undefined} boss - Boss found in the level.
+   * @returns {boolean} True when the win screen may open.
    */
   canAnnounceWin(boss) {
     if (!this.bossActivated || !boss || !boss.dead || this.winSoundPlayed) return false;
@@ -494,7 +539,8 @@ class World {
   }
 
   /**
-   * Zeichnet die Boss-Leiste nur während des Kampfes.
+   * Draws the boss bar only during the fight.
+   * @param {Endboss|undefined} boss - Boss found in the level.
    */
   drawBossBar(boss) {
     if (!this.statusBarEndboss || !this.bossActivated || !boss || boss.dead) return;
@@ -503,7 +549,7 @@ class World {
   }
 
   /**
-   * Zeichnet Bodenflaschen hinter Pepe und geworfene Flaschen davor.
+   * Draws ground bottles behind Pepe and thrown bottles in front of him.
    */
   drawActors() {
     this.ctx.translate(this.camera_x, 0);
@@ -516,7 +562,7 @@ class World {
   }
 
   /**
-   * Startet den Boss einmal, sobald Pepe den Bereich erreicht.
+   * Starts the boss once, as soon as Pepe reaches the area.
    */
   tryActivateBoss() {
     if (this.bossActivated || this.character.x < 3300) return;
@@ -525,7 +571,7 @@ class World {
   }
 
   /**
-   * Plant das nächste Bild, außer nach Spielende oder in der Pause.
+   * Schedules the next frame, except after the game ends or during a pause.
    */
   scheduleNextFrame() {
     if (this.gameOver || this.paused) return;
@@ -536,7 +582,8 @@ class World {
   }
 
   /**
-   * Zeichnet eine Liste von Objekten.
+   * Draws a list of objects.
+   * @param {DrawableObject[]} objects - Objects drawn in order.
    */
   addObjectsToMap(objects) {
     objects.forEach((object) => {
@@ -545,7 +592,8 @@ class World {
   }
 
   /**
-   * Spiegelt das Bild bei Blick nach rechts und zeichnet es.
+   * Mirrors the image when facing right and draws it.
+   * @param {DrawableObject} mo - Object to draw.
    */
   addToMap(mo) {
     if (mo.otherDirection) this.flipImage(mo);
@@ -554,7 +602,8 @@ class World {
   }
 
   /**
-   * Spiegelt die Zeichenfläche, damit das Bild nach rechts zeigt.
+   * Mirrors the drawing surface so the image faces right.
+   * @param {DrawableObject} mo - Object whose position is mirrored.
    */
   flipImage(mo) {
     this.ctx.save();
@@ -564,7 +613,8 @@ class World {
   }
 
   /**
-   * Setzt die Spiegelung nach dem Zeichnen zurück.
+   * Restores the mirror after drawing.
+   * @param {DrawableObject} mo - Object whose position is restored.
    */
   flipImageBack(mo) {
     mo.x = mo.x * -1;

@@ -13,7 +13,8 @@ class DrawableObject {
   };
 
   /**
-   * Lädt das aktuelle Bild.
+   * Loads the current image.
+   * @param {string} path - Path of the image to show.
    */
   loadImage(path) {
     this.img = new Image();
@@ -21,19 +22,21 @@ class DrawableObject {
   }
 
   /**
-   * Zeichnet das Bild und ignoriert Fehler, solange es noch lädt.
+   * Draws the image and ignores errors while it is still loading.
+   * @param {CanvasRenderingContext2D} ctx - Canvas drawing context.
    */
   draw(ctx) {
     if (!this.img) return;
     try {
       this.drawFrame(ctx);
     } catch (e) {
-      // Fehler beim Zeichnen ignorieren (Bild noch nicht geladen)
+      // Ignore a draw error while the image is still loading.
     }
   }
 
   /**
-   * Zeichnet das Bild, auch wenn es noch nicht fertig geladen ist.
+   * Draws the image even when it has not finished loading.
+   * @param {CanvasRenderingContext2D} ctx - Canvas drawing context.
    */
   drawFrame(ctx) {
     const ready = this.img.complete && this.img.naturalWidth > 0;
@@ -43,7 +46,8 @@ class DrawableObject {
   }
 
   /**
-   * Lädt eine Bildfolge in den Cache.
+   * Loads an image row into the cache.
+   * @param {string[]} arr - Image paths to cache.
    */
   loadImages(arr) {
     arr.forEach((path) => {

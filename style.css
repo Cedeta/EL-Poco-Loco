@@ -33,7 +33,7 @@ canvas {
     box-shadow: 0 18px 60px rgba(0,0,0,0.45);
   }
 
- /* Startscreen Overlay */
+ /* Start screen overlay */
   #start-overlay {
     position: absolute;
     inset: 0;
@@ -113,7 +113,7 @@ canvas {
     transform: scale(1.04);
   }
 
-/* Mute und Vollbild bleiben unten rechts, auch während des Spiels. */
+/* Mute and fullscreen stay at the bottom right, including during play. */
   #sound-toggle {
     position: absolute;
     right: 56px;
@@ -459,12 +459,12 @@ canvas {
 }
 
 @media (pointer: coarse) {
-  /* Vollbild ist auf Touch-Geräten überflüssig und verdeckt sonst die Steuerung. */
+  /* Fullscreen is unnecessary on touch devices and would cover the controls. */
   #fullscreen-toggle {
     display: none;
   }
 
-  /* Mute liegt oben rechts im Canvas, weg von den unteren Spiel-Buttons. */
+  /* Mute sits at the top right of the canvas, away from the lower game buttons. */
   #sound-toggle {
     top: 8px;
     right: 8px;

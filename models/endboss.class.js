@@ -63,7 +63,8 @@ class Endboss extends MovableObject {
   }
 
   /**
-   * Weckt den Boss und spielt den Eintritts-Sound einmal.
+   * Wakes the boss and plays the entrance sound once.
+   * @param {Character} character - Pepe, stored as the boss target.
    */
   activate(character) {
     this.activated = true;
@@ -86,6 +87,7 @@ class Endboss extends MovableObject {
 
   /**
    * Stops the fight when this hit was the last one.
+   * @returns {boolean} True when the boss died on this hit.
    */
   finishIfDead() {
     if (!this.isDead()) return false;
@@ -110,6 +112,7 @@ class Endboss extends MovableObject {
 
   /**
    * Reports whether a new hit may still deal damage.
+   * @returns {boolean} True while the invulnerable window is open.
    */
   isInvulnerable() {
     return Date.now() < this.invulnerableUntil;
@@ -129,7 +132,7 @@ class Endboss extends MovableObject {
   }
 
   /**
-   * Trennt Lauf und Bildwechsel, damit der Dash nicht am Animations-Takt hängt.
+   * Separates movement from the sprite tick so the dash does not wait on the animation.
    */
   animate() {
     trackInterval(() => this.moveBoss(), 50);
@@ -158,7 +161,8 @@ class Endboss extends MovableObject {
   }
 
   /**
-   * Prüft, ob der Boss laufen oder angreifen darf.
+   * Reports whether the boss may walk or attack.
+   * @returns {boolean} False while paused, after the game ends, or before activation.
    */
   canMove() {
     const world = this.target?.world;
@@ -167,7 +171,7 @@ class Endboss extends MovableObject {
   }
 
   /**
-   * Wechselt das Bild passend zu Lauf, Angriff, Treffer oder Tod.
+   * Switches the sprite for walking, attacking, being hit, or dying.
    */
   animateBoss() {
     const world = this.target?.world;
@@ -206,6 +210,7 @@ class Endboss extends MovableObject {
 
   /**
    * Reports when every death frame has been shown and the last one has settled.
+   * @returns {boolean} True after the last frame has been visible for 700 ms.
    */
   deathPoseFinished() {
     if (!this.deadHoldStartedAt) return false;
@@ -213,7 +218,7 @@ class Endboss extends MovableObject {
   }
 
   /**
-   * Läuft auf Pepe zu oder startet die Ansage, wenn er nah genug ist.
+   * Walks toward Pepe or starts the windup when he is close enough.
    */
   walkOrStart() {
     if (Math.abs(this.x - this.target.x) < 320) return this.startWindup();
@@ -221,7 +226,8 @@ class Endboss extends MovableObject {
   }
 
   /**
-   * Setzt einen Schritt auf Pepe zu. Nach rechts wird das Bild gespiegelt.
+   * Steps toward Pepe. Facing right mirrors the sprite.
+   * @param {number} speed - Walk speed before the move-tick scale.
    */
   stepTowardTarget(speed) {
     const toRight = this.target.x > this.x;
@@ -231,7 +237,7 @@ class Endboss extends MovableObject {
   }
 
   /**
-   * Bleibt stehen, damit der kommende Satz vorher lesbar ist.
+   * Stands still so the coming dash can be read.
    */
   startWindup() {
     this.dashMode = "windup";
@@ -240,7 +246,7 @@ class Endboss extends MovableObject {
   }
 
   /**
-   * Startet den Satz in die Richtung, in der Pepe am Ende der Ansage steht.
+   * Starts the dash in the direction Pepe stands at the end of the windup.
    */
   stepWindup() {
     if (Date.now() - this.dashStartedAt < this.windupMs()) return;
@@ -252,7 +258,7 @@ class Endboss extends MovableObject {
   }
 
   /**
-   * Springt geradeaus, ohne Pepe während des Satzes nachzuziehen.
+   * Moves straight ahead and does not follow Pepe during the dash.
    */
   stepDash() {
     const done = Math.min((Date.now() - this.dashStartedAt) / 450, 1);
@@ -264,7 +270,7 @@ class Endboss extends MovableObject {
   }
 
   /**
-   * Wartet kurz nach dem Satz, bevor der Boss wieder läuft.
+   * Waits briefly after the dash before the boss walks again.
    */
   stepRecover() {
     if (Date.now() - this.dashStartedAt < 500) return;
@@ -273,7 +279,8 @@ class Endboss extends MovableObject {
   }
 
   /**
-   * Liefert das Lauftempo. Ab 40 Energie wird der Boss schneller.
+   * Returns the walk speed. At 40 energy or below the boss walks faster.
+   * @returns {number} 40 while enraged, otherwise 25.
    */
   walkSpeed() {
     if (this.isEnraged()) return 40;
@@ -281,7 +288,8 @@ class Endboss extends MovableObject {
   }
 
   /**
-   * Liefert die Ansage. In der zweiten Phase ist sie kürzer.
+   * Returns the windup length. The second phase is shorter.
+   * @returns {number} Windup in milliseconds.
    */
   windupMs() {
     if (this.isEnraged()) return 250;
@@ -289,7 +297,8 @@ class Endboss extends MovableObject {
   }
 
   /**
-   * Prüft die zweite Phase nach drei Treffern.
+   * Reports the second phase after three hits.
+   * @returns {boolean} True when energy is 40 or less.
    */
   isEnraged() {
     return this.energy <= 40;

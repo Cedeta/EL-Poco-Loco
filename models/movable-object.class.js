@@ -7,7 +7,7 @@ class MovableObject extends DrawableObject {
   lastHit = 0;
 
   /**
-   * Zieht das Objekt nach unten, solange es in der Luft ist.
+   * Pulls the object down while it is in the air.
    */
   applyGravity() {
     trackInterval(() => {
@@ -19,7 +19,8 @@ class MovableObject extends DrawableObject {
   }
 
   /**
-   * Prüft, ob das Objekt über dem Boden von Pepe liegt.
+   * Reports whether the object is above Pepe's ground line.
+   * @returns {boolean} True while the object is in the air.
    */
   isAboveGround() {
     return this.y < 198;
@@ -27,7 +28,9 @@ class MovableObject extends DrawableObject {
 
 
   /**
-   * Prüft die Berührung über die versetzte Trefferbox.
+   * Reports a touch through the offset hit box.
+   * @param {DrawableObject} mo - Other object to test.
+   * @returns {boolean} True when the hit boxes overlap.
    */
   isColliding(mo) {
     return (
@@ -39,7 +42,7 @@ class MovableObject extends DrawableObject {
   }
 
   /**
-   * Zieht 20 Lebenspunkte ab und merkt sich den Trefferzeitpunkt.
+   * Removes 20 energy and remembers when the hit landed.
    */
   hit() {
     this.energy -= 20;
@@ -51,47 +54,50 @@ class MovableObject extends DrawableObject {
   }
 
   /**
-   * Prüft, ob der letzte Treffer weniger als eine Sekunde her ist.
+   * Reports whether the last hit was less than one second ago.
+   * @returns {boolean} True during the hurt pause.
    */
   isHurt() {
-    let timepassed = new Date().getTime() - this.lastHit; // differenz in millisekunden
+    let timepassed = new Date().getTime() - this.lastHit; // Difference in milliseconds.
     timepassed = timepassed / 1000;
     return timepassed < 1;
   }
 
   /**
-   * Prüft, ob keine Lebenspunkte mehr übrig sind.
+   * Reports whether no energy is left.
+   * @returns {boolean} True when energy is 0.
    */
   isDead() {
     return this.energy == 0;
   }
 
   /**
-   * Bewegt das Objekt nach rechts.
+   * Moves the object to the right.
    */
   moveRight() {
     this.x += this.speed;
   }
 
   /**
-   * Bewegt das Objekt nach links.
+   * Moves the object to the left.
    */
   moveLeft() {
     this.x -= this.speed;
   }
 
   /**
-   * Gibt dem Objekt einen Sprungimpuls nach oben.
+   * Gives the object an upward jump impulse.
    */
   jump() {
     this.speedY = 25;
   }
 
   /**
-   * Zeigt das nächste Bild der Folge und fängt danach wieder vorne an.
+   * Shows the next image in the row and then starts again at the beginning.
+   * @param {string[]} images - Image paths for this animation.
    */
   playAnimation(images) {
-    let i = this.currentImage % images.length; // index soll heißen: ergeht durch die json und fängt nach dem ende wieder bei 1 an.
+    let i = this.currentImage % images.length; // Loops the image index back to the start.
     let path = images[i];
     this.img = this.imageCache[path];
     this.currentImage++;

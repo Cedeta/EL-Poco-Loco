@@ -97,7 +97,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Lädt die Bildfolgen für Lauf, Sprung, Tod, Treffer und Stand.
+   * Loads the image rows for walking, jumping, death, hurt, and idle.
    */
   loadCharacterImages() {
     this.loadImages(this.IMAGES_WALKING);
@@ -109,7 +109,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Hält Schnarchen und Schritte leise, damit sie andere Sounds nicht überdecken.
+   * Keeps snoring and footsteps quiet so they do not cover the other sounds.
    */
   prepareCharacterSounds() {
     this.idle_sound.volume = 0.15;
@@ -118,7 +118,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Startet Bewegung, Posen und den Stand getrennt, damit jede Schleife kurz bleibt.
+   * Starts movement, poses, and idle on separate loops so each one stays short.
    */
   animate() {
     trackInterval(() => this.moveTick(), 1000 / 60);
@@ -127,7 +127,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Bewegt Pepe, solange er lebt, und folgt mit der Kamera.
+   * Moves Pepe while he is alive and follows him with the camera.
    */
   moveTick() {
     if (this.world && this.world.paused) return this.stopSounds();
@@ -169,6 +169,7 @@ class Character extends MovableObject {
 
   /**
    * Uses the early frames while rising and the later frames while falling.
+   * @returns {number} Index in the jump image row.
    */
   currentJumpFrame() {
     if (this.speedY > 0) return this.risingJumpFrame();
@@ -177,6 +178,7 @@ class Character extends MovableObject {
 
   /**
    * Reaches the arms-up image while Pepe is still moving upward.
+   * @returns {number} Index of the rising jump frame.
    */
   risingJumpFrame() {
     const elapsed = Date.now() - this.jumpStartedAt;
@@ -188,6 +190,7 @@ class Character extends MovableObject {
 
   /**
    * Plays the remaining jump images once, then holds the last one.
+   * @returns {number} Index of the falling jump frame.
    */
   fallingJumpFrame() {
     if (!this.jumpFallAt) this.jumpFallAt = Date.now();
@@ -197,7 +200,8 @@ class Character extends MovableObject {
   }
 
   /**
-   * Stoppt bei Pause die Sounds. Nach Spielende bleibt die letzte Pose stehen.
+   * Stops the sounds while paused. After the game ends the last pose stays.
+   * @returns {boolean} True when the current pose must not change.
    */
   holdsPose() {
     if (this.world && this.world.paused) {
@@ -208,7 +212,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Spielt den Todessound einmal und danach die Todesbilder bis zum letzten Frame.
+   * Plays the death sound once and then the death images through the last frame.
    */
   playDeadPose() {
     this.playDieSound();
@@ -218,7 +222,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Spielt Pepes Todessound nur ein einziges Mal.
+   * Plays Pepe's death sound only once.
    */
   playDieSound() {
     if (this.die_sound_played) return;
@@ -227,7 +231,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Zeigt das nächste Todesbild.
+   * Shows the next death image.
    */
   showNextDeadFrame() {
     const path = this.IMAGES_DEAD[this.deadAnimationCounter];
@@ -236,7 +240,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Beendet die Todesbilder und öffnet den Game-Over-Bildschirm.
+   * Finishes the death images and opens the game-over screen.
    */
   finishDeadPose() {
     this.deadAnimationFinished = true;
@@ -247,7 +251,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Spielt die Laufbilder nur, solange links oder rechts gedrückt ist.
+   * Plays the walk images only while left or right is held.
    */
   playWalkPose() {
     if (this.world.keyboard.RIGHT || this.world.keyboard.LEFT) {
@@ -256,7 +260,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Zählt die Standzeit und wechselt nach drei Sekunden zum Schnarchen.
+   * Counts the idle time and switches to snoring after three seconds.
    */
   idleTick() {
     if (this.holdsPose()) return;
@@ -265,7 +269,8 @@ class Character extends MovableObject {
   }
 
   /**
-   * Prüft, ob Pepe ruhig am Boden steht.
+   * Reports whether Pepe is standing still on the ground.
+   * @returns {boolean} True when idle may advance.
    */
   canIdle() {
     const grounded = !this.isDead() && !this.isHurt() && !this.isAboveGround();
@@ -274,7 +279,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Schaltet nach drei Sekunden von der kurzen Stand-Animation zum Schnarchen.
+   * Switches from the short idle animation to snoring after three seconds.
    */
   advanceIdle() {
     this.long_standing += 200;
@@ -283,7 +288,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Startet den Schnarchton einmal und spielt die lange Stand-Animation.
+   * Starts the snore once and plays the long idle animation.
    */
   playLongIdle() {
     if (!this.isSnoring && window.soundEnabled !== false) {
@@ -295,7 +300,7 @@ class Character extends MovableObject {
 
 
   /**
-   * Zieht Leben ab und spielt Treffer- oder Todessound einmalig.
+   * Removes energy and plays the hit or death sound once.
    */
   hit() {
     if (this.isDead()) return;
@@ -312,7 +317,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Springt und spielt den Sprungton genau einmal ab.
+   * Jumps and plays the jump sound exactly once.
    */
   jump() {
     this.speedY = 25;
@@ -320,7 +325,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Bewegt Pepe und koppelt den Laufsound an den Boden.
+   * Moves Pepe and ties the walking sound to the ground.
    */
   handleMovement() {
     const movingRight = this.canMoveRight();
@@ -332,21 +337,24 @@ class Character extends MovableObject {
   }
 
   /**
-   * Prüft, ob Pepe nach rechts laufen darf.
+   * Reports whether Pepe may walk right.
+   * @returns {boolean} True while right is held and the level end is ahead.
    */
   canMoveRight() {
     return this.world.keyboard.RIGHT && this.x < this.world.level.level_end_x;
   }
 
   /**
-   * Prüft, ob Pepe nach links laufen darf.
+   * Reports whether Pepe may walk left.
+   * @returns {boolean} True while left is held and Pepe is not at the start.
    */
   canMoveLeft() {
     return this.world.keyboard.LEFT && this.x > 0;
   }
 
   /**
-   * Läuft in eine Richtung und beendet dabei den Schnarchton.
+   * Walks in one direction and stops the snore.
+   * @param {boolean} toLeft - True walks left and mirrors the sprite.
    */
   moveGround(toLeft) {
     if (toLeft) this.moveLeft();
@@ -368,8 +376,9 @@ class Character extends MovableObject {
   }
 
   /**
-   * Spielt Schritte nur am Boden in einer Schleife.
-   * In der Luft würde der Laufsound den Sprung überdecken.
+   * Plays footsteps only on the ground, as a loop.
+   * In the air the walking sound would cover the jump.
+   * @param {boolean} isMoving - True while left or right is moving Pepe.
    */
   updateWalkingSound(isMoving) {
     const inAir = this.isAboveGround() || this.speedY > 0;
@@ -385,7 +394,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Beendet den Schnarchton, sobald Pepe sich wieder bewegt.
+   * Stops the snore as soon as Pepe moves again.
    */
   resetIdle() {
     this.long_standing = 0;
@@ -394,7 +403,7 @@ class Character extends MovableObject {
   }
 
   /**
-   * Stoppt Pepes Clips, damit Pause und Mute sie nicht weiterlaufen lassen.
+   * Stops Pepe's clips so pause and mute do not leave them running.
    */
   stopSounds() {
     stopSound(this.walking_sound);
@@ -402,7 +411,7 @@ class Character extends MovableObject {
     stopSound(this.idle_sound);
     stopSound(this.hit_sound);
     stopSound(this.die_sound);
-    // Mute stoppt den Clip. Das Flag darf den nächsten Schnarcher nicht blockieren.
+    // Mute stops the clip. The flag must not block the next snore.
     this.isSnoring = false;
   }
 }

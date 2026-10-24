@@ -7,6 +7,12 @@ class ThrowableObject extends MovableObject {
       "./assets/img/6_salsa_bottle/2_salsa_bottle_on_ground.png",
     ];
   
+    /**
+     * Places the thrown bottle and starts its flight.
+     * @param {number} x - Horizontal start.
+     * @param {number} y - Vertical start.
+     * @param {boolean} otherDirection - True throws to the left.
+     */
     constructor(x, y, otherDirection) {
       super().loadImage("./assets/img/6_salsa_bottle/1_salsa_bottle_on_ground.png");
       this.loadImages(this.IMAGES);
@@ -20,7 +26,7 @@ class ThrowableObject extends MovableObject {
     }
   
     /**
-     * Bewegt die Flasche seitlich und dreht ihr Bild.
+     * Moves the bottle sideways and spins its image.
      */
     throw() {
       trackInterval(() => {
@@ -37,7 +43,8 @@ class ThrowableObject extends MovableObject {
     }
   
     /**
-     * Prüft, ob die Flasche noch über dem Boden ist.
+     * Reports whether the bottle is still above the ground.
+     * @returns {boolean} True while the bottle has not landed.
      */
     isAboveGround() {
       return this.y < 426 - this.height;

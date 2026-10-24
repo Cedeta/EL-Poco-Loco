@@ -10,6 +10,11 @@ class StatusBarBottle extends DrawableObject {
       "./assets/img/7_statusbars/1_statusbar/3_statusbar_bottle/green/100.png",
     ];
   
+    /**
+     * Places the bottle bar and loads its images.
+     * @param {number} [x=20] - Horizontal position.
+     * @param {number} [y=90] - Vertical position.
+     */
     constructor(x = 20, y = 90) {
       super();
       this.x = x;
@@ -23,7 +28,8 @@ class StatusBarBottle extends DrawableObject {
     }
   
     /**
-     * Wählt das Bild passend zu den gesammelten Flaschen.
+     * Chooses the image that matches the collected bottles.
+     * @returns {number} Index of the bottle-bar image.
      */
     resolveImageIndex() {
       if (this.percentage >= 100) return 5;
@@ -35,7 +41,8 @@ class StatusBarBottle extends DrawableObject {
     }
   
     /**
-     * Setzt den Prozentwert und tauscht das Bild.
+     * Sets the percentage and swaps the image.
+     * @param {number} percentage - Fill from 0 to 100.
      */
     setPercentage(percentage) {
       this.percentage = percentage;

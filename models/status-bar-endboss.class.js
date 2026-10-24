@@ -10,6 +10,11 @@ class StatusBarEndboss extends DrawableObject {
         "./assets/img/7_statusbars/2_statusbar_endboss/green/green100.png",
       ];
   
+    /**
+     * Places the boss bar and loads its images.
+     * @param {number} [x=20] - Horizontal position.
+     * @param {number} [y=0] - Vertical position.
+     */
     constructor(x = 20, y = 0) {
       super();
       this.x = x;
@@ -18,14 +23,15 @@ class StatusBarEndboss extends DrawableObject {
       this.height = 60;
       this.otherDirection = false;
       
-      // alle bilder laden
+      // Load every bar image.
       this.loadImages(this.IMAGES);
-      // erstes bild ist 100% health
+      // The first shown image is full health.
       this.loadImage(this.IMAGES[5]);
     }
   
     /**
-     * Wählt das Bild passend zum Boss-Lebensstand.
+     * Chooses the image that matches the boss health.
+     * @returns {number} Index of the boss-bar image.
      */
     resolveImageIndex() {
       if (this.percentage == 100) return 5;
@@ -37,7 +43,8 @@ class StatusBarEndboss extends DrawableObject {
     }
 
     /**
-     * Setzt den Prozentwert und tauscht das Bild.
+     * Sets the percentage and swaps the image.
+     * @param {number} percentage - Fill from 0 to 100.
      */
     setPercentage(percentage) {
       this.percentage = percentage;
@@ -46,7 +53,8 @@ class StatusBarEndboss extends DrawableObject {
     }
   
     /**
-     * Zeichnet die Boss-Leiste über die Basisklasse.
+     * Draws the boss bar through the base class.
+     * @param {CanvasRenderingContext2D} ctx - Canvas drawing context.
      */
     draw(ctx) {
       super.draw(ctx);

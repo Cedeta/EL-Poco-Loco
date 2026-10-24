@@ -13,6 +13,10 @@ class Coin extends DrawableObject {
       "./assets/img/8_coin/coin_2.png",
     ];
   
+    /**
+     * Places the coin and starts its image change.
+     * @param {number} x - Horizontal position.
+     */
     constructor(x) {
       super();
       this.loadImages(this.IMAGES);
@@ -25,7 +29,7 @@ class Coin extends DrawableObject {
     }
   
     /**
-     * Wechselt das Münzbild einmal pro Sekunde.
+     * Swaps the coin image once per second.
      */
     animate() {
       trackInterval(() => {

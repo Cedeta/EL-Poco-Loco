@@ -1,5 +1,7 @@
 /**
- * Erzeugt Münzen an zufälligen Stellen im Level.
+ * Places coins at random positions in the level.
+ * @param {number} count - How many coins to create.
+ * @returns {Coin[]} The created coins.
  */
 function createCoins(count) {
   const coins = [];
@@ -11,7 +13,9 @@ function createCoins(count) {
 }
 
 /**
- * Erzeugt Flaschen an zufälligen Stellen im Level.
+ * Places bottles at random positions in the level.
+ * @param {number} count - How many bottles to create.
+ * @returns {Bottle[]} The created bottles.
  */
 function createBottles(count) {
   const bottles = [];
@@ -23,7 +27,8 @@ function createBottles(count) {
 }
 
 /**
- * Baut Level 1 mit denselben Gegnern, Wolken und Hintergründen.
+ * Builds level 1 with the same enemies, clouds, and backgrounds.
+ * @returns {Level} The first level.
  */
 function createLevel1() {
   return new Level(
@@ -36,21 +41,24 @@ function createLevel1() {
 }
 
 /**
- * Liefert die fünf Hühner, fünf Küken und den Endboss.
+ * Returns the five chickens, five chicks, and the end boss.
+ * @returns {Array<Chicken|SmallChicken|Endboss>} Enemies for level 1.
  */
 function createEnemies() {
   return createChickens().concat(createSmallChickens(), [new Endboss()]);
 }
 
 /**
- * Liefert die fünf normalen Hühner.
+ * Returns the five normal chickens.
+ * @returns {Chicken[]} Five chickens.
  */
 function createChickens() {
   return [new Chicken(), new Chicken(), new Chicken(), new Chicken(), new Chicken()];
 }
 
 /**
- * Liefert die fünf kleinen Hühner.
+ * Returns the five small chickens.
+ * @returns {SmallChicken[]} Five chicks.
  */
 function createSmallChickens() {
   return [
@@ -63,7 +71,8 @@ function createSmallChickens() {
 }
 
 /**
- * Setzt die Hintergründe an dieselben Stellen wie zuvor.
+ * Places the backgrounds at the same positions as before.
+ * @returns {BackgroundObject[]} Background layers for the level.
  */
 function createBackgrounds() {
   const parts = [];
@@ -75,7 +84,10 @@ function createBackgrounds() {
 }
 
 /**
- * Baut eine Hintergrund-Spalte. Gerade Spalten nutzen Bild 2, ungerade Bild 1.
+ * Builds one background column. Even columns use image 2, odd columns image 1.
+ * @param {number} x - Horizontal position of the column.
+ * @param {number} variant - 1 or 2, selecting the layer image.
+ * @returns {BackgroundObject[]} The four layers of one column.
  */
 function backgroundAt(x, variant) {
   const layer = String(variant);
@@ -88,7 +100,10 @@ function backgroundAt(x, variant) {
 }
 
 /**
- * Baut den Pfad einer Hintergrundebene.
+ * Builds the path of one background layer.
+ * @param {string} folder - Layer folder name.
+ * @param {string} layer - Image number inside that folder.
+ * @returns {string} Path of the layer image.
  */
 function layerPath(folder, layer) {
   return "./assets/img/5_background/layers/" + folder + "/" + layer + ".png";

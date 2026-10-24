@@ -34,7 +34,7 @@ class Chicken extends MovableObject {
   }
 
   /**
-   * Setzt Startpunkt, Tempo und die leisen Schritt- und Todes-Sounds.
+   * Sets the start position, speed, and the quiet step and death sounds.
    */
   prepareChicken() {
     this.x = 950 + Math.random() * 2500;
@@ -45,7 +45,7 @@ class Chicken extends MovableObject {
   }
 
   /**
-   * Beendet das Huhn einmalig und spielt den Todes-Sound.
+   * Ends the chicken once and plays the death sound.
    */
   die() {
     if (this.isDead) return;
@@ -59,7 +59,7 @@ class Chicken extends MovableObject {
   }
 
   /**
-   * Zeigt das letzte Todesbild.
+   * Shows the last death image.
    */
   showDeadFrame() {
     const frame = this.IMAGES_DEAD[this.IMAGES_DEAD.length - 1];
@@ -67,7 +67,7 @@ class Chicken extends MovableObject {
   }
 
   /**
-   * Läuft weiter oder stoppt die Schritte bei Pause, Spielende und Tod.
+   * Keeps walking, or stops the steps on pause, game over, and death.
    */
   updateWalk() {
     if (this.isMovementBlocked() || this.isDead) {
@@ -79,14 +79,15 @@ class Chicken extends MovableObject {
   }
 
   /**
-   * Prüft, ob Pause oder Spielende Bewegung und Schritte unterbinden.
+   * Reports whether pause or game over blocks movement and steps.
+   * @returns {boolean} True when the chicken must stand still.
    */
   isMovementBlocked() {
     return Boolean(this.world && (this.world.paused || this.world.gameOver));
   }
 
   /**
-   * Spielt leise Schritte in einer Schleife, ohne sie jeden Frame neu zu starten.
+   * Plays quiet steps in a loop without restarting them on every frame.
    */
   playWalkingSound() {
     const audio = this.walking_sound;
@@ -97,7 +98,7 @@ class Chicken extends MovableObject {
   }
 
   /**
-   * Lässt das Huhn laufen und die Laufbilder wechseln.
+   * Lets the chicken walk and cycle its walk images.
    */
   animate() {
     trackInterval(() => this.updateWalk(), 1000 / 60);
