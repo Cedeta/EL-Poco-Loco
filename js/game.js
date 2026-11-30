@@ -2,6 +2,7 @@ let canvas;
 let world;
 let keyboard = new Keyboard();
 let pausedUI = false;
+let impressumPausedGame = false;
 let activeIntervals = [];
 let animationFrameId = 0;
 const SOUND_STORAGE_KEY = "soundEnabled";
@@ -243,6 +244,7 @@ function backToMenu() {
   if (start) start.style.display = "flex";
   hidePauseOverlay();
   pausedUI = false;
+  impressumPausedGame = false;
   document.body.classList.remove("game-started");
   stopSound(world?.loseSound);
   stopWorldAudio();
@@ -407,19 +409,39 @@ function closeHowto() {
 }
 
 /**
- * Opens the legal notice, including the background-music credit.
+ * Opens the legal notice and pauses a running game.
  */
 function openImpressum() {
   const overlay = document.getElementById("impressum-overlay");
   if (overlay) overlay.style.display = "flex";
+  pauseForImpressum();
 }
 
 /**
- * Closes the legal notice.
+ * Closes the legal notice and resumes a game paused by it.
  */
 function closeImpressum() {
   const overlay = document.getElementById("impressum-overlay");
   if (overlay) overlay.style.display = "none";
+  resumeAfterImpressum();
+}
+
+/**
+ * Pauses the running game while the legal notice is open.
+ */
+function pauseForImpressum() {
+  if (!world || world.gameOver || pausedUI) return;
+  togglePauseUI();
+  impressumPausedGame = pausedUI;
+}
+
+/**
+ * Resumes the game when the legal notice was what paused it.
+ */
+function resumeAfterImpressum() {
+  if (!impressumPausedGame) return;
+  impressumPausedGame = false;
+  resumeGame();
 }
 
 /**
