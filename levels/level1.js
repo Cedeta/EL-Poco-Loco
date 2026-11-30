@@ -36,7 +36,7 @@ function createLevel1() {
     [new Cloud()],
     createBackgrounds(),
     createCoins(5),
-    createBottles(10)
+    createBottles(20)
   );
 }
 

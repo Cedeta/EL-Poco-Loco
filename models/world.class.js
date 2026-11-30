@@ -169,40 +169,32 @@ class World {
   }
 
   /**
-   * Hits enemies with thrown bottles and removes those bottles afterwards.
+   * Hits enemies with thrown bottles. The splash stays until it finishes.
    */
   resolveThrownBottles() {
-    const bottlesToRemove = new Set();
-    this.throwableObjects.forEach((bottle, bottleIndex) => {
-      this.hitEnemiesWithBottle(bottle, bottleIndex, bottlesToRemove);
-    });
-    this.dropHitBottles(bottlesToRemove);
+    this.throwableObjects.forEach((bottle) => this.hitEnemiesWithBottle(bottle));
   }
 
   /**
-   * Checks one bottle against every enemy. Enemies stay in the level.
+   * Checks one bottle against every enemy, then starts its splash.
    * @param {ThrowableObject} bottle - Bottle in flight.
-   * @param {number} bottleIndex - Index in the thrown-bottle list.
-   * @param {Set<number>} bottlesToRemove - Indexes removed after this tick.
    */
-  hitEnemiesWithBottle(bottle, bottleIndex, bottlesToRemove) {
+  hitEnemiesWithBottle(bottle) {
     this.level.enemies = this.level.enemies.filter((enemy) => {
-      return this.bottleHitsEnemy(bottle, enemy, bottleIndex, bottlesToRemove);
+      return this.bottleHitsEnemy(bottle, enemy);
     });
+    if (bottle.broken && !bottle.splashing) bottle.startSplash();
   }
 
   /**
-   * Shatters the bottle once and applies the hit.
+   * Breaks the bottle once and applies the hit.
    * @param {ThrowableObject} bottle - Bottle in flight.
    * @param {MovableObject} enemy - Enemy the bottle may hit.
-   * @param {number} bottleIndex - Index in the thrown-bottle list.
-   * @param {Set<number>} bottlesToRemove - Indexes removed after this tick.
    * @returns {boolean} Always true, so the enemy stays in the level.
    */
-  bottleHitsEnemy(bottle, enemy, bottleIndex, bottlesToRemove) {
-    if (!bottle.isColliding(enemy)) return true;
-    if (!bottlesToRemove.has(bottleIndex)) this.shatterBottle(bottle);
-    bottlesToRemove.add(bottleIndex);
+  bottleHitsEnemy(bottle, enemy) {
+    if (bottle.splashing || !bottle.isColliding(enemy)) return true;
+    this.shatterBottle(bottle);
     this.applyBottleHit(enemy);
     return true;
   }
@@ -217,16 +209,6 @@ class World {
     if (enemy instanceof Endboss && typeof enemy.hitByBottle === "function") {
       enemy.hitByBottle();
     }
-  }
-
-  /**
-   * Removes bottles that hit something on this tick.
-   * @param {Set<number>} bottlesToRemove - Indexes removed after this tick.
-   */
-  dropHitBottles(bottlesToRemove) {
-    this.throwableObjects = this.throwableObjects.filter((_, index) => {
-      return !bottlesToRemove.has(index);
-    });
   }
 
   /**
@@ -378,14 +360,32 @@ class World {
   }
 
   /**
-   * Breaks bottles that touch the ground.
+   * Starts the splash on landing and removes a bottle after that splash.
    */
   removeLandedBottles() {
     this.throwableObjects = this.throwableObjects.filter((bottle) => {
-      if (bottle.isAboveGround()) return true;
-      this.shatterBottle(bottle);
-      return false;
+      return this.keepThrownBottle(bottle);
     });
+  }
+
+  /**
+   * Keeps a flying or splashing bottle and breaks one that has landed.
+   * @param {ThrowableObject} bottle - Thrown bottle.
+   * @returns {boolean} True while the bottle should stay on screen.
+   */
+  keepThrownBottle(bottle) {
+    if (bottle.splashFinished()) return false;
+    if (!bottle.splashing && !bottle.isAboveGround()) this.breakBottle(bottle);
+    return true;
+  }
+
+  /**
+   * Plays the glass sound and the splash for one break.
+   * @param {ThrowableObject} bottle - Thrown bottle that breaks.
+   */
+  breakBottle(bottle) {
+    this.shatterBottle(bottle);
+    bottle.startSplash();
   }
 
   /**
