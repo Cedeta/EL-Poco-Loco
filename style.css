@@ -219,11 +219,17 @@ canvas {
     overflow-wrap: anywhere;
   }
 
-  #howto-button {
+  #menu-links {
     position: absolute;
     left: 16px;
     bottom: 16px;
     z-index: 12;
+    display: flex;
+    gap: 8px;
+  }
+
+  #howto-button,
+  #impressum-button {
     background: #000;
     color: #fff;
     border: none;
@@ -231,11 +237,17 @@ canvas {
     border-radius: 14px;
     font-weight: 700;
     font-size: 14px;
+    font-family: inherit;
     cursor: pointer;
     transition: transform 120ms ease, background-color 120ms ease;
   }
 
-  #howto-button:hover {
+  #impressum-button {
+    display: none;
+  }
+
+  #howto-button:hover,
+  #impressum-button:hover {
     background: #111;
     transform: scale(1.03);
   }
@@ -411,8 +423,8 @@ canvas {
 #dpad{
   left: calc(72px + env(safe-area-inset-left));
   display: grid;
-  grid-template-columns: 54px 18px 54px;
-  grid-template-rows: 54px 54px;
+  grid-template-columns: 44px 18px 44px;
+  grid-template-rows: 44px 44px;
   gap: 4px;
   align-items: center;
   justify-items: center;
@@ -420,7 +432,11 @@ canvas {
 
 #dpad-left { grid-column: 1; grid-row: 2; }
 #dpad-right { grid-column: 3; grid-row: 2; }
-#action-buttons{ right: calc(18px + env(safe-area-inset-right)); grid-auto-flow: row; }
+#action-buttons{
+  right: calc(18px + env(safe-area-inset-right));
+  grid-auto-flow: column;
+  align-items: end;
+}
 
 #pause-button{
   left: 50%;
@@ -442,8 +458,8 @@ canvas {
 }
 
 .dpad-btn{
-  width: 54px;
-  height: 54px;
+  width: 44px;
+  height: 44px;
 }
 
 .action-btn{
@@ -487,13 +503,16 @@ canvas {
     max-height: 90svh;
   }
 
-  #howto-button {
-    font-size: 13px;
-    padding: 8px 12px;
+  /* The legal notice sits to the right of the help button, in the same style. */
+  #impressum-link {
+    display: none;
   }
 
-  #impressum-link {
-    font-size: 15px;
+  #howto-button,
+  #impressum-button {
+    display: inline-block;
+    font-size: 13px;
+    padding: 8px 12px;
   }
 }
 
