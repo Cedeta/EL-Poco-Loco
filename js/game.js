@@ -336,7 +336,6 @@ function toggleFullscreen() {
     container.requestFullscreen?.().catch(() => {});
   }
 }
-window.toggleFullscreen = toggleFullscreen;
 
 /**
  * Leaves fullscreen when a touch device is held upright.
@@ -384,15 +383,12 @@ function togglePauseUI() {
   else hidePauseOverlay();
 }
 
-window.togglePauseUI = togglePauseUI;
-
 /**
  * Resumes the game when it is paused.
  */
 function resumeGame() {
   if (pausedUI) togglePauseUI();
 }
-window.resumeGame = resumeGame;
 
 /**
  * Opens the control help.
@@ -410,9 +406,6 @@ function closeHowto() {
   if (o) o.style.display = "none";
 }
 
-window.openHowto = openHowto;
-window.closeHowto = closeHowto;
-
 /**
  * Opens the legal notice, including the background-music credit.
  */
@@ -428,20 +421,6 @@ function closeImpressum() {
   const overlay = document.getElementById("impressum-overlay");
   if (overlay) overlay.style.display = "none";
 }
-
-window.openImpressum = openImpressum;
-window.closeImpressum = closeImpressum;
-
-window.toggleSound = toggleSound;
-
-window.startGame = startGame;
-window.showGameOver = showGameOver;
-window.backToMenu = backToMenu;
-window.restartGame = restartGame;
-
-window.showWin = showWin;
-window.backToMenuFromWin = backToMenuFromWin;
-window.restartGameFromWin = restartGameFromWin;
 
 /**
  * Binds the mobile buttons to the existing keyboard state.
@@ -563,3 +542,26 @@ window.addEventListener("keyup", (event) => {
     keyboard.UP = false;
   }
 });
+
+/**
+ * Publishes the functions called by the page buttons and by other scripts.
+ */
+function exposePageActions() {
+  window.toggleFullscreen = toggleFullscreen;
+  window.togglePauseUI = togglePauseUI;
+  window.resumeGame = resumeGame;
+  window.openHowto = openHowto;
+  window.closeHowto = closeHowto;
+  window.openImpressum = openImpressum;
+  window.closeImpressum = closeImpressum;
+  window.toggleSound = toggleSound;
+  window.startGame = startGame;
+  window.showGameOver = showGameOver;
+  window.backToMenu = backToMenu;
+  window.restartGame = restartGame;
+  window.showWin = showWin;
+  window.backToMenuFromWin = backToMenuFromWin;
+  window.restartGameFromWin = restartGameFromWin;
+}
+
+exposePageActions();

@@ -103,12 +103,11 @@ class World {
   }
 
   /**
-   * Collects touched coins. At five coins the rest of the level is cleared.
+   * Collects touched coins until the bar is full.
    */
   collectCoins() {
-    if (this.coinBarFull()) return this.clearCoins();
+    if (this.coinBarFull()) return;
     this.takeTouchedCoins();
-    if (this.coinBarFull()) this.clearCoins();
   }
 
   /**
@@ -120,20 +119,13 @@ class World {
   }
 
   /**
-   * Removes every remaining coin once the bar is full.
-   */
-  clearCoins() {
-    this.collectedCoins = this.maxCoins;
-    this.level.coins = [];
-  }
-
-  /**
-   * Removes coins Pepe is touching, counts them, and plays one sound each.
+   * Removes coins Pepe is touching, up to the five the bar can hold.
    */
   takeTouchedCoins() {
     let picked = 0;
+    const room = this.maxCoins - this.collectedCoins;
     this.level.coins = this.level.coins.filter((coin) => {
-      if (!this.character.isColliding(coin)) return true;
+      if (picked >= room || !this.character.isColliding(coin)) return true;
       picked++;
       return false;
     });
