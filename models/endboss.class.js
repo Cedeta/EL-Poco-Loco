@@ -18,6 +18,8 @@ class Endboss extends MovableObject {
   deadFrame = 0;
   deadFrameShownAt = 0;
   deadHoldStartedAt = 0;
+  hurtFrame = -1;
+  hurtFrameShownAt = 0;
 
   enter_sound = new Audio("./audio/boss-enter.flac");
   target = null;
@@ -98,6 +100,7 @@ class Endboss extends MovableObject {
     this.deadFrame = 0;
     this.deadFrameShownAt = Date.now();
     this.deadHoldStartedAt = 0;
+    this.hurtFrame = -1;
     this.showDeadFrame();
     return true;
   }
@@ -107,7 +110,17 @@ class Endboss extends MovableObject {
    */
   beginHitReaction() {
     this.invulnerableUntil = Date.now() + 2000;
+    this.startHurtPose();
     this.startRevengeDash();
+  }
+
+  /**
+   * Shows the first hurt image for this hit.
+   */
+  startHurtPose() {
+    this.hurtFrame = 0;
+    this.hurtFrameShownAt = Date.now();
+    this.showHurtFrame();
   }
 
   /**
@@ -178,9 +191,43 @@ class Endboss extends MovableObject {
     if (world?.paused) return;
     if (world?.gameOver) return stopSound(this.enter_sound);
     if (this.dead) return this.playDeadPose();
-    if (this.isHurt() && !this.revengeDash) return this.playAnimation(this.IMAGES_HURT);
+    if (this.playHurtPose()) return;
     if (this.dashMode === "walk") return this.playAnimation(this.IMAGES_WALKING);
     this.playAnimation(this.IMAGES_ATTACK);
+  }
+
+  /**
+   * Plays the three hurt images once, then lets the dash sprite continue.
+   * @returns {boolean} True while a hurt image is still showing.
+   */
+  playHurtPose() {
+    if (this.hurtFrame < 0) return false;
+    this.advanceHurtFrame();
+    if (this.hurtFrame < 0) return false;
+    this.showHurtFrame();
+    return true;
+  }
+
+  /**
+   * Moves to the next hurt image after it has been visible for 280 ms.
+   */
+  advanceHurtFrame() {
+    const last = this.IMAGES_HURT.length - 1;
+    if (Date.now() - this.hurtFrameShownAt < 280) return;
+    if (this.hurtFrame >= last) {
+      this.hurtFrame = -1;
+      return;
+    }
+    this.hurtFrame++;
+    this.hurtFrameShownAt = Date.now();
+  }
+
+  /**
+   * Shows the current hurt image without using the walk index.
+   */
+  showHurtFrame() {
+    const path = this.IMAGES_HURT[this.hurtFrame];
+    this.img = this.imageCache[path];
   }
 
   /**
